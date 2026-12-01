@@ -9,6 +9,11 @@ export class AsyncAction implements InteropObservable<void> {
         this.subject.complete();
     }
 
+    /** Ends the action without a result: completes without emitting, so no success or error follows. */
+    public cancel(): void {
+        this.subject.complete();
+    }
+
     public error(message?: string): void {
         this.subject.error(message);
     }

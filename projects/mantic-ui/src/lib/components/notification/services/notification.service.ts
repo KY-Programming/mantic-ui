@@ -77,14 +77,22 @@ export class NotificationService implements NotificationHandler {
         const action = new AsyncAction();
         const loadingMessage: Notification = { type: 'none', text: processingText, loading: true, group: 'content' };
         this.add(loadingMessage);
+        let succeeded = false;
         action.event.subscribe({
             next: () => {
+                succeeded = true;
                 this.remove(loadingMessage);
                 this.success(doneText, { icon: NotificationService.defaults.successIcon(), group: 'content' });
             },
             error: (error: string | undefined, options?: Partial<Notification> | { timeout: 10_000 }) => {
                 this.remove(loadingMessage);
                 this.error(error ?? errorText ?? 'Could not execute action due to an unexpected network issue. Please retry or contact the support team.', options);
+            },
+            // Completing without a value is a cancel: only the loading notification goes
+            complete: () => {
+                if (!succeeded) {
+                    this.remove(loadingMessage);
+                }
             }
         });
         return action;
