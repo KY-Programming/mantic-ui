@@ -28,7 +28,7 @@
         }
         @case ('dropdown') {
             @if ($dropdown(element); as dropdown) {
-                <m-field [label]="dropdown.label" [disabled]="dropdown.readonly" [class.fill]="element.fill">
+                <m-field [label]="dropdown.label" [readonly]="dropdown.readonly" [class.fill]="element.fill">
                     <m-dropdown [(value)]="anyData()[dropdown.field]" [items]="getItems(dropdown) | async" [allowFreeText]="dropdown.allowFreeText" search></m-dropdown>
                 </m-field>
             }
