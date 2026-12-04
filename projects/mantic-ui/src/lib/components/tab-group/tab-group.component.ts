@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { AfterViewInit, Component, computed, contentChildren, effect, inject, input, model, OnInit, signal, untracked } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, Routes } from '@angular/router';
-import { takeUntil } from 'rxjs';
+import { takeUntil, timer } from 'rxjs';
 import { InvertibleComponent } from '../../base/invertible.component';
 import { toBoolean } from '../../helpers/to-boolean';
 import { BooleanLike } from '../../models/boolean-like';
@@ -85,7 +85,7 @@ export class TabGroupComponent extends InvertibleComponent implements OnInit, Af
     public ngAfterViewInit(): void {
         const tabs = this.tabs();
         if (tabs.length > 0 && tabs.every(tab => !tab.active())) {
-            setTimeout(() => {
+            timer(0).pipe(this.takeUntilDestroy()).subscribe(() => {
                 for (const [index, tab] of this.tabs().entries()) {
                     tab.changeState(index === (this.selectedIndex() || 0));
                 }
@@ -116,7 +116,7 @@ export class TabGroupComponent extends InvertibleComponent implements OnInit, Af
         if (!found) {
             return;
         }
-        setTimeout(() => this.activate(found));
+        timer(0).pipe(this.takeUntilDestroy()).subscribe(() => this.activate(found));
     }
 
     protected activate(tab: TabComponent): void {

@@ -1,6 +1,6 @@
 import { Component, computed, contentChildren, effect, ElementRef, inject, input, model, NgZone, OnInit, output, signal, untracked, viewChild, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { fromEvent } from 'rxjs';
+import { fromEvent, timer } from 'rxjs';
 import { filter, takeUntil } from 'rxjs';
 import { InvertibleComponent } from '../../base/invertible.component';
 import { AttachedDirective } from '../../directives/attached.directive';
@@ -492,7 +492,7 @@ export class DropdownComponent<T = unknown> extends InvertibleComponent implemen
         const selectedItem = selectedIndex === undefined ? undefined : items[selectedIndex];
         const selectedValue = selectedItem ? DropdownComponent.readItemValue(selectedItem) : undefined;
         if (selectedIndex === undefined || selectedValue !== this.value()) {
-            setTimeout(() => this.select(this.value()));
+            timer(0).pipe(this.takeUntilDestroy()).subscribe(() => this.select(this.value()));
         }
     }
 

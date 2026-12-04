@@ -1,4 +1,6 @@
-import { Component, computed, contentChildren, effect, input, output, signal, untracked } from '@angular/core';
+import { Component, computed, contentChildren, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { timer } from 'rxjs';
 import { DataSourceComponent } from '../data-source/data-source.component';
 import { FillDirective } from '../flex/fill/fill.directive';
 import { FlexDirective } from '../flex/flex.directive';
@@ -13,6 +15,7 @@ import { FormLayout } from './form-layout';
     imports: [FormComponent, FormElementRendererComponent, FlexDirective, FillDirective]
 })
 export class FormRendererComponent {
+    private readonly lifetime = inject(DestroyRef);
     public readonly layout = input<FormLayout>({ elements: [] });
     private readonly dataSourceElements = contentChildren(DataSourceComponent);
     public readonly dataSources = computed(() => [...this.dataSourceElements()]);
@@ -29,7 +32,7 @@ export class FormRendererComponent {
             untracked(() => {
                 this.dataState.set(value ?? {});
                 if (!value) {
-                    setTimeout(() => this.dataChange.emit(this.dataState()));
+                    timer(0).pipe(takeUntilDestroyed(this.lifetime)).subscribe(() => this.dataChange.emit(this.dataState()));
                 }
             });
         });

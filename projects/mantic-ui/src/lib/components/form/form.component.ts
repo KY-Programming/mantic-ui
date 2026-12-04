@@ -1,5 +1,5 @@
 import { Component, contentChildren, effect, inject, input, output, OutputRefSubscription, signal, untracked } from '@angular/core';
-import { delay, Subject, Subscription, throttleTime } from 'rxjs';
+import { delay, Subject, Subscription, throttleTime, timer } from 'rxjs';
 import { InvertibleComponent } from '../../base/invertible.component';
 import { toBoolean } from '../../helpers/to-boolean';
 import { BooleanLike } from '../../models/boolean-like';
@@ -88,10 +88,12 @@ export class FormComponent extends InvertibleComponent {
             untracked(() => this.refreshInlineValidation());
         });
 
-        // Re-arm the throttled auto-submit pipeline when the throttle changes.
-        effect(() => {
+        // Re-arm the throttled auto-submit pipeline when the throttle changes. The cleanup also drops it when the form is
+        // destroyed: a change pending in the throttle would otherwise still submit after that.
+        effect(onCleanup => {
             this.autoSubmitThrottle();
             untracked(() => this.refreshAutoSubmitSubscription());
+            onCleanup(() => this.autoSubmitSubscription?.unsubscribe());
         });
     }
 
@@ -144,7 +146,6 @@ export class FormComponent extends InvertibleComponent {
     }
 
     private refreshAutoSubmitSubscription(): void {
-        this.autoSubmitSubscription?.unsubscribe();
         this.autoSubmitSubscription = this.autoSubmitSubject.pipe(
             throttleTime(this.autoSubmitThrottle(), undefined, { leading: true, trailing: true }),
             // Delay a little bit to let all bindings be executed and the values written to the objects
@@ -161,8 +162,8 @@ export class FormComponent extends InvertibleComponent {
         }
         this.isValidState.set(isValid);
         this.formValidationNotifier?.set(isValid);
-        // Delay the notification to fire the change outside the check to ensure a change detection run will be started
-        setTimeout(() => this.isValidChange.emit(isValid));
+        // Delay the notification to fire the change outside the check to ensure a change detection run will be started.
+        timer(0).pipe(this.takeUntilDestroy()).subscribe(() => this.isValidChange.emit(isValid));
     }
 
     private refreshInlineValidation(): void {
