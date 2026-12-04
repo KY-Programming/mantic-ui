@@ -27,69 +27,88 @@
   table-layout: inherit;
 }
 
-// A cell spanning the row (e.g. an "empty" row) is not part of the column and must scroll normally
-:host(.m-sticky-last-column) ::ng-deep tr > :last-child:not([colspan]) {
-  position: sticky;
-  inset-inline-end: 0;
-  z-index: 1;
+// The pinned column comes in two flavors: `stickyLastColumn` pins the last cell of every row, a table with cells marked
+// by m-sticky-cell pins those and the header's last cell above them. A cell spanning the row (e.g. an "empty" row) is
+// not part of the column and must scroll normally.
+$last-cell: ':last-child:not([colspan])';
 
-  // The cell has to hide the rows scrolling beneath it, but its own color, its row's and Semantic's borders are often
-  // translucent (a basic, striped, hovered or inverted table). So an opaque layer (the table's resolved background) goes
-  // beneath in the ::before, and the cell's own color and borders are repeated above it in the ::after. Both are in the
-  // cell's stacking context, under its content. They cover the cell's border strip too, on the sides where Semantic
-  // draws a cell's 1px borders (top and start, bottom in the header). Where a cell has no border, the extra pixel
-  // only covers the next cell's edge.
-  &::before {
+// The pinned cells of a flavor: those of the rows, and the header's last cell where the cells do not reach it. `$type`
+// narrows them to `td` or `th`, `$suffix` adds a pseudo element.
+@function pinned($host, $cell, $with-header, $type: '', $suffix: '') {
+  $selectors: ':host(#{$host}) ::ng-deep tr > #{$type}#{$cell}#{$suffix}';
+  @if $with-header {
+    $selectors: '#{$selectors}, :host(#{$host}) ::ng-deep thead tr > #{$type}#{$last-cell}#{$suffix}';
+  }
+  @return $selectors;
+}
+
+@mixin sticky-column($flavor, $cell, $with-header) {
+  #{pinned('.#{$flavor}', $cell, $with-header)} {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+
+    // The cell has to hide the rows scrolling beneath it, but its own color, its row's and Semantic's borders are often
+    // translucent (a basic, striped, hovered or inverted table). So an opaque layer (the table's resolved background)
+    // goes beneath in the ::before, and the cell's own color and borders are repeated above it in the ::after. Both are
+    // in the cell's stacking context, under its content. They cover the cell's border strip too, on the sides where
+    // Semantic draws a cell's 1px borders (top and start, bottom in the header). Where a cell has no border, the extra
+    // pixel only covers the next cell's edge.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -1px 0 0;
+      inset-inline-start: -1px;
+      z-index: -1;
+      border-radius: inherit;
+      background-color: var(--m-table-sticky-background, #FFFFFF);
+    }
+  }
+
+  // Above the first row, whose cell's layer would otherwise cover the header's bottom border
+  :host(.#{$flavor}) ::ng-deep thead tr > #{$last-cell} {
+    z-index: 2;
+  }
+
+  :host(.#{$flavor}:not(.sortable)) ::ng-deep thead tr > th#{$last-cell} {
+    &::before,
+    &::after {
+      top: 0;
+      bottom: -1px;
+    }
+  }
+
+  // Semantic draws a sortable header's sort icon in the th's ::after, so a sortable header keeps it and has only the
+  // opaque layer, inside its borders.
+  #{pinned('.#{$flavor}.sortable', $cell, $with-header, th, '::before')} {
+    inset: 0;
+  }
+
+  #{pinned('.#{$flavor}', $cell, false, td, '::after')},
+  #{pinned('.#{$flavor}:not(.sortable)', $cell, $with-header, th, '::after')} {
     content: '';
     position: absolute;
     inset: -1px 0 0;
     inset-inline-start: -1px;
     z-index: -1;
+    border-width: inherit;
+    border-style: inherit;
+    border-color: inherit;
     border-radius: inherit;
-    background-color: var(--m-table-sticky-background, #FFFFFF);
+    background-color: inherit;
+  }
+
+  // A data cell has no color of its own, it shows its row's, so it takes that over for the layer above. The cell part
+  // is kept out of the specificity, so Semantic's colored cells (positive, warning, …) keep their own.
+  :host(.#{$flavor}) ::ng-deep tr > td:where(#{$cell}) {
+    background-color: inherit;
+  }
+
+  // Semantic resets a basic table's cells to transparent, which would drop the row's color (striped, hover) here
+  :host(.#{$flavor}.basic) ::ng-deep tr > td#{$cell} {
+    background-color: inherit;
   }
 }
 
-// Above the first row, whose cell's layer would otherwise cover the header's bottom border
-:host(.m-sticky-last-column) ::ng-deep thead tr > :last-child:not([colspan]) {
-  z-index: 2;
-}
-
-:host(.m-sticky-last-column:not(.sortable)) ::ng-deep thead tr > th:last-child:not([colspan]) {
-  &::before,
-  &::after {
-    top: 0;
-    bottom: -1px;
-  }
-}
-
-// Semantic draws a sortable header's sort icon in the th's ::after, so a sortable header keeps it and has only the
-// opaque layer, inside its borders.
-:host(.m-sticky-last-column.sortable) ::ng-deep tr > th:last-child:not([colspan])::before {
-  inset: 0;
-}
-
-:host(.m-sticky-last-column) ::ng-deep tr > td:last-child:not([colspan])::after,
-:host(.m-sticky-last-column:not(.sortable)) ::ng-deep tr > th:last-child:not([colspan])::after {
-  content: '';
-  position: absolute;
-  inset: -1px 0 0;
-  inset-inline-start: -1px;
-  z-index: -1;
-  border-width: inherit;
-  border-style: inherit;
-  border-color: inherit;
-  border-radius: inherit;
-  background-color: inherit;
-}
-
-// A data cell has no color of its own, it shows its row's, so it takes that over for the layer above. The cell part is
-// kept out of the specificity, so Semantic's colored cells (positive, warning, …) keep their own.
-:host(.m-sticky-last-column) ::ng-deep tr > td:where(:last-child:not([colspan])) {
-  background-color: inherit;
-}
-
-// Semantic resets a basic table's cells to transparent, which would drop the row's color (striped, hover) here
-:host(.m-sticky-last-column.basic) ::ng-deep tr > td:last-child:not([colspan]) {
-  background-color: inherit;
-}
+@include sticky-column(m-sticky-last-column, $last-cell, false);
+@include sticky-column(m-sticky-cells, '.m-sticky-cell', true);

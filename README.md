@@ -185,6 +185,10 @@ Rules that are easy to break:
   which is the older 1.x design.
 - `inverted` on an element maps to `color-scheme: dark` where it means "sits on a dark background" (done for icons):
   every token then resolves to its dark value, with no separate inverted colors.
+- A color the core reads in script (`getComputedStyle`, e.g. the opaque background of m-table's sticky column) is a
+  snapshot: dark mode and runtime theming change no input of the component, so an effect on its inputs alone keeps the
+  old color. Read `PageColorsService.version()` in that effect too; it changes with `color-scheme`, the class or the
+  inline style of `<html>` and with the system's dark mode.
 - Component styles (`styles/components/_*.scss`): a color class only sets private `--_<component>-*` properties
   (color, hover, active, on), and one rule set reads them with the neutral look as fallback, so basic / inverted /
   hover don't multiply per color. They inherit on purpose (a colored group colors its buttons). Public per-component

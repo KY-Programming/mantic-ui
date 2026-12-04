@@ -143,6 +143,7 @@ export * from './lib/components/slider/slider.component';
 export * from './lib/components/submit/submit.component';
 export * from './lib/components/table/table.component';
 export * from './lib/components/table/table-defaults.component';
+export * from './lib/components/table/sticky-cell.directive';
 export * from './lib/components/tab-group/tab-group.component';
 export * from './lib/components/tab-group/tab-group-defaults.component';
 export * from './lib/components/tab-group-menu/tab-group-menu.component';

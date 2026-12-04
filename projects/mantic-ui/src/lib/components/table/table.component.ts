@@ -1,8 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { afterRenderEffect, Component, effect, input, signal } from '@angular/core';
+import { afterRenderEffect, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { InvertibleComponent } from '../../base/invertible.component';
 import { toBoolean } from '../../helpers/to-boolean';
 import { BooleanLike } from '../../models/boolean-like';
+import { PageColorsService } from '../../services/page-colors.service';
 import { Align } from './models/align';
 
 @Component({
@@ -14,6 +15,7 @@ import { Align } from './models/align';
     host: {
         '[class.m-scrollable]': 'scrollable()',
         '[class.m-sticky-last-column]': 'scrollable() && stickyLastColumn()',
+        '[class.m-sticky-cells]': 'scrollable() && stickyCellCount() > 0',
         '[style.--m-table-sticky-background]': 'stickyBackground()'
     }
 })
@@ -22,6 +24,8 @@ export class TableComponent extends InvertibleComponent {
         inverted: signal(false)
     };
     private static colorProbe?: CanvasRenderingContext2D | null;
+    private readonly pageColors = inject(PageColorsService);
+    protected readonly stickyCellCount = signal(0);
     protected readonly stickyBackground = signal<string | undefined>(undefined);
     public readonly notCelled = input<boolean, BooleanLike>(false, { transform: toBoolean });
     public readonly very = input<boolean, BooleanLike>(false, { transform: toBoolean });
@@ -34,6 +38,8 @@ export class TableComponent extends InvertibleComponent {
     public readonly scrollable = input<boolean, BooleanLike>(false, { transform: toBoolean });
     /** Keeps the last column (e.g. a row's "…" menu) in view while a scrollable table scrolls. Needs `scrollable`. */
     public readonly stickyLastColumn = input<boolean, BooleanLike>(false, { transform: toBoolean });
+    /** Whether a column is pinned: the last one, or the one of the cells marked with `m-sticky-cell` */
+    private readonly isSticky = computed(() => this.scrollable() && (this.stickyLastColumn() || this.stickyCellCount() > 0));
 
     public constructor() {
         super();
@@ -48,14 +54,28 @@ export class TableComponent extends InvertibleComponent {
         effect(() => this.classes.set('definition', this.definition()));
         effect(() => this.classes.set('collapsing', this.collapsing()));
         effect(() => this.refreshInverted(TableComponent.defaults.inverted()));
-        // After rendering, as the theme classes decide the table's background
+        // After rendering, as the theme classes decide the table's background. Again whenever the page's colors may have
+        // changed: the resolved color is a snapshot, and a theme switching to dark mode changes no input here.
         afterRenderEffect(() => {
             this.inverted();
             this.basic();
             this.very();
-            const isSticky = this.scrollable() && this.stickyLastColumn();
-            this.stickyBackground.set(isSticky ? TableComponent.resolveBackground(this.elementRef.nativeElement) : undefined);
+            if (!this.isSticky()) {
+                this.stickyBackground.set(undefined);
+                return;
+            }
+            this.pageColors.version();
+            this.stickyBackground.set(TableComponent.resolveBackground(this.elementRef.nativeElement));
         });
+    }
+
+    /**
+     * Pins a cell of this table to its end edge while the table scrolls, with the header's last cell above it. Called
+     * by `m-sticky-cell`. Returns the function that releases the cell again.
+     */
+    public registerStickyCell(): () => void {
+        this.stickyCellCount.update(count => count + 1);
+        return () => this.stickyCellCount.update(count => count - 1);
     }
 
     /**

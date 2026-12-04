@@ -163,6 +163,39 @@
             </div>
             <m-example-code [code]="scrollableCode" />
         </m-example>
+        <m-example header="Sticky Cell" description="m-sticky-cell pins only the marked cells (and the header's last cell above them), not the last cell of every row. Here the menu spans both rows of a person, and the notes row below it keeps scrolling.">
+            <div class="narrow">
+                <m-table unstackable scrollable>
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Job</th>
+                        <th>Status</th>
+                        <th>City</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    @for (person of people; track person.name) {
+                        <tr>
+                            <td>{{ person.name }}</td>
+                            <td>{{ person.age }}</td>
+                            <td>{{ person.job }}</td>
+                            <td>{{ person.status }}</td>
+                            <td>{{ person.city }}</td>
+                            <td m-sticky-cell rowspan="2" class="collapsing"><m-icon icon="ellipsis horizontal" /></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">Notes</td>
+                            <td>{{ person.notes }}</td>
+                            <td>{{ person.status }} since 2024</td>
+                            <td>{{ person.city }}</td>
+                        </tr>
+                    }
+                </m-table>
+            </div>
+            <m-example-code [code]="stickyCellCode" />
+        </m-example>
         <m-example header="Scrollable Very Basic" description="Works with every table style, also inverted">
             <m-segment inverted class="narrow">
                 <m-table unstackable scrollable very basic inverted>

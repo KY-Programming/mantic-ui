@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
-import { IconComponent, SegmentComponent, TabComponent, TabGroupComponent, TableComponent, WarningComponent } from '@mantic-ui/angular';
+import { IconComponent, SegmentComponent, StickyCellDirective, TabComponent, TabGroupComponent, TableComponent, WarningComponent } from '@mantic-ui/angular';
 import { ExampleCodeComponent, ExampleComponent } from '@mantic-ui/angular-doc';
 import { HeaderComponent } from '../../components/header/header.component';
 
 @Component({
     selector: 'app-table-example',
-    imports: [HeaderComponent, TabGroupComponent, TabComponent, ExampleComponent, ExampleCodeComponent, WarningComponent, TableComponent, IconComponent, SegmentComponent],
+    imports: [HeaderComponent, TabGroupComponent, TabComponent, ExampleComponent, ExampleCodeComponent, WarningComponent, TableComponent, StickyCellDirective, IconComponent, SegmentComponent],
     templateUrl: './table.component.html',
     styleUrls: ['./table.component.scss']
 })
@@ -50,6 +50,24 @@ export class TableExampleComponent {
         <td>James</td>
         ...
         <td class="collapsing"><m-icon icon="ellipsis horizontal" /></td>
+    </tr>
+</m-table>`;
+    public stickyCellCode = `<m-table unstackable scrollable>
+    <thead>
+        <tr>
+            <th>Name</th>
+            ...
+            <th></th>
+        </tr>
+    </thead>
+    <tr>
+        <td>James</td>
+        ...
+        <td m-sticky-cell rowspan="2" class="collapsing"><m-icon icon="ellipsis horizontal" /></td>
+    </tr>
+    <tr>
+        <td colspan="2">Notes</td>
+        ...
     </tr>
 </m-table>`;
     public scrollableVeryBasicCode = `<m-table unstackable scrollable very basic inverted />`;
