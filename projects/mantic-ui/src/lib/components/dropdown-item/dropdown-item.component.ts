@@ -14,7 +14,9 @@ import { DropDownSelectionService } from '../dropdown/dropdown-selection.service
         '[class.filtered]': 'filteredOut()',
         '[class.active]': 'selected()',
         '[class.selected]': 'selected()',
-        '(click)': 'click($event)'
+        '(click)': 'click($event)',
+        '(mousedown)': 'mouseDown()',
+        '(mouseup)': 'mouseUp()'
     }
 })
 export class DropdownItemComponent extends BaseComponent {
@@ -40,6 +42,15 @@ export class DropdownItemComponent extends BaseComponent {
         event.preventDefault();
         event.stopPropagation();
         this.dropDownSelectionService.select(this.value());
+    }
+
+    // Reported by the item itself, so projected items keep the menu open on a click just like the dropdown's [items]
+    protected mouseDown(): void {
+        this.dropDownSelectionService.press();
+    }
+
+    protected mouseUp(): void {
+        this.dropDownSelectionService.release();
     }
 
     public select(value = true): void {

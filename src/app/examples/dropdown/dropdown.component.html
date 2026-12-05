@@ -62,6 +62,17 @@
             <m-dropdown [items]="countries" placeholder="Select Country" filterType="contains" fluid search></m-dropdown>
         </m-example>
 
+        <m-example description="Search through items written out in the template" [code]="projectedSearchCode">
+            <m-dropdown placeholder="Select Country" fluid search [(value)]="projectedSearchValue">
+                @for (country of countries; track country.value) {
+                    <m-dropdown-item [value]="country.value">{{ country.text }}</m-dropdown-item>
+                }
+            </m-dropdown>
+            @if (projectedSearchValue !== undefined) {
+                <span class="result">Result: {{ projectedSearchValue }}</span>
+            }
+        </m-example>
+
         <m-example header="Multiple Selection" description="A selection dropdown can allow multiple selections" [code]="multiselectCode">
             <m-dropdown [items]="countries" placeholder="Select Country" multiple fluid search></m-dropdown>
         </m-example>

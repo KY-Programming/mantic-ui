@@ -141,6 +141,7 @@ export class DropdownComponent<T = unknown> extends InvertibleComponent implemen
             });
         });
         this.dropDownSelectionService.selected.pipe(takeUntil(this.destroy)).subscribe(event => this.select(event));
+        this.dropDownSelectionService.pressed.pipe(takeUntil(this.destroy)).subscribe(pressed => pressed ? this.itemMouseDown() : this.itemMouseUp());
         // External [value]/[items] changes drive the same selection logic the old setters did.
         // untracked() keeps select()'s many signal reads/writes from registering as effect dependencies.
         effect(() => {
@@ -496,7 +497,9 @@ export class DropdownComponent<T = unknown> extends InvertibleComponent implemen
         }
     }
 
-    protected itemMouseDown(): void {
+    // A mousedown on an item moves the focus out of the search input (items are not focusable): without keepOpen, blur()
+    // would start closing the menu, and the item slides away before the button is released, so the click misses it
+    private itemMouseDown(): void {
         this.keepOpen.set(true);
         // this.select(item);
         setTimeout(() => {
@@ -509,7 +512,7 @@ export class DropdownComponent<T = unknown> extends InvertibleComponent implemen
         });
     }
 
-    protected itemMouseUp(): void {
+    private itemMouseUp(): void {
         this.keepOpen.set(false);
     }
 
