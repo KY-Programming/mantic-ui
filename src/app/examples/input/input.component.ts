@@ -124,6 +124,7 @@ export class InputExampleComponent {
     public readonly maxCode = `<m-numeric-input [max]="9" />`;
     public readonly zeroCode = `<m-numeric-input zeroText="Zero" />`;
     public readonly rangeCode = `<m-numeric-input range [min]="0" [max]="9" />`;
+    public readonly rangeReferenceCode = `<m-numeric-input range [min]="0" [max]="100" [number]="70" [reference]="40" />`;
 
     public readonly states2 = `<m-input type="text" placeholder="Search..." icon="search" iconPosition="left" loading />`;
     public readonly states3 = `<m-input type="text" placeholder="Search..." icon="search" loading />`;

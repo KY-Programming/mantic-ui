@@ -115,6 +115,13 @@ mantic's own SCSS layer (`projects/semantic-ui/src/lib/styles/overrides`, `circu
 the Fomantic theme `@use`s it by relative path, Sass inlines it at build time. `@ky/mantic` imports
 `@mantic-ui/semantic-ui-angular/styles/overrides/all`, so that path is public API.
 
+**The range slider (`m-numeric-input range`) is drawn by the core, the same for all three themes, not by the
+browser.** Its track is made of background layers of the `<input>` itself, and the order of the layers decides what
+lies on top: the fill, then the `reference` mark, then the reference's fill, then the bare track. The browser's track is
+opaque, so nothing behind it shows, and an element in front of it would cover the fill. Positions come in as
+`--_range-value` / `--_range-reference` (0 to 1) from the host, and the thumb's travel (half a thumb in from each
+end) is in `range-at()`: the thumb size and that formula must stay in step, or the fill ends beside the thumb.
+
 **The native theme (`projects/mantic-ui-theme`, `@mantic-ui/theme`) is hand-written SCSS, not a Semantic
 port.** It keeps the class contract of the core (`.ui.button.primary` …), so all three themes stay
 interchangeable, but uses the Semantic definitions only as the list of variants to support: no floats or

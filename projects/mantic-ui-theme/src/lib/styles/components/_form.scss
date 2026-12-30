@@ -251,17 +251,15 @@ $control: ':where(textarea, input:is(:not([type]), [type="date"], [type="datetim
         }
     }
 
-    // Loading: a veil and a spinner over the form
+    // Loading: the content fades out under a spinner. Unlike a segment, a form has no background of its own, so a veil
+    // in a theme color would show up as a box of another color wherever the form does not sit on exactly that color
+    // (a dark page under a lighter dark surface). Faded content lets whatever is behind the form show through.
     .ui.loading.form {
         cursor: default;
         pointer-events: none;
 
-        &::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            z-index: 100;
-            background: color-mix(in oklab, var(--m-surface) 80%, transparent);
+        > * {
+            opacity: 0.2;
         }
 
         &::after {

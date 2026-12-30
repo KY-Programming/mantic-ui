@@ -131,6 +131,9 @@
             </m-warning>
             <m-numeric-input [max]="9" [min]="0" range></m-numeric-input>
         </m-example>
+        <m-example [code]="rangeReferenceCode" description="A slider can show a value to compare with, e.g. a default, in grey under its own" header="reference">
+            <m-numeric-input [max]="100" [min]="0" [number]="70" [reference]="40" range></m-numeric-input>
+        </m-example>
         <m-example [code]="numericLoadingCode" description="An icon input field can show that it is currently loading data" header="Loading">
             <m-numeric-input icon="calculator" iconPosition="left" loading></m-numeric-input>
         </m-example>

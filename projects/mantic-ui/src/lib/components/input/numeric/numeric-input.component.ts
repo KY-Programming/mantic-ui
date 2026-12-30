@@ -22,7 +22,10 @@ const stepRepeatInterval = 60;
     host: {
         '[class.stepper]': 'hasStepper()',
         '[class.sized]': 'contentChars() !== undefined',
-        '[style.--m-numeric-input-chars]': 'contentChars()'
+        '[style.--m-numeric-input-chars]': 'contentChars()',
+        '[class.referenced]': 'referencePosition() !== undefined',
+        '[style.--_range-value]': 'valuePosition()',
+        '[style.--_range-reference]': 'referencePosition()'
     }
 })
 export class NumericInputComponent extends InputBaseComponent implements OnInit {
@@ -35,6 +38,21 @@ export class NumericInputComponent extends InputBaseComponent implements OnInit 
     public readonly zeroText = input<string>();
     public readonly range = input(false, { transform: toBoolean });
     public readonly type = computed<'number' | 'range'>(() => this.range() ? 'range' : 'number');
+    /**
+     * On a slider (`range`): a value to compare with, e.g. the default the value departs from. It is drawn as a grey mark
+     * and fill under the slider's own fill. Ignored without `range`.
+     */
+    public readonly reference = input<number>();
+    /**
+     * Where the value sits on a slider, from 0 to 1: the end of the track's fill. It follows the thumb. Without a value the
+     * browser puts the thumb in the middle (see `emptyRangeValue`), not at `default`, so the fill does the same.
+     */
+    protected readonly valuePosition = computed(() => this.range() ? this.toRangePosition(this.value() ?? this.emptyRangeValue()) : undefined);
+    /** Where the reference sits on a slider, from 0 to 1. */
+    protected readonly referencePosition = computed(() => {
+        const reference = this.reference();
+        return reference !== undefined && this.range() ? this.toRangePosition(reference) : undefined;
+    });
     /** Amount the up / down buttons (and the arrow keys) add or take away. */
     public readonly step = input(1);
     /** The up / down buttons replace the browser's own spin buttons; not on a slider (`range`) or a read-only field. */
@@ -187,6 +205,31 @@ export class NumericInputComponent extends InputBaseComponent implements OnInit 
         }
         event.preventDefault();
         this.stepBy(event.key === 'ArrowUp' ? 1 : -1);
+    }
+
+    /**
+     * Where the browser shows the thumb of an empty slider (HTML's default value of a range input): halfway between `min`
+     * and `max`, moved to the nearest step from `min` (the higher one on a tie), never past `max`.
+     */
+    private emptyRangeValue(): number {
+        const min = this.min() ?? 0;
+        const max = this.max() ?? 100;
+        if (max <= min) {
+            return min;
+        }
+        const step = this.step();
+        if (!(step > 0)) {
+            return min + (max - min) / 2;
+        }
+        const value = min + Math.round((max - min) / 2 / step) * step;
+        return value > max ? value - step : value;
+    }
+
+    /** A value's place on the slider, from 0 to 1; without `min` / `max` the browser's own 0 and 100 apply. */
+    private toRangePosition(value: number): number {
+        const min = this.min() ?? 0;
+        const max = this.max() ?? 100;
+        return max > min ? Math2.keepInRange(0, (value - min) / (max - min), 1) : 0;
     }
 
     /** Sign and digits before the decimal point; `-0.5` takes two (`-0`). */

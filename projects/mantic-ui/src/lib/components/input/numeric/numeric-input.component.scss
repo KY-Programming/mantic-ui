@@ -117,3 +117,94 @@ $stepper-width: 1.75em;
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
 }
+
+// A slider is drawn here instead of by the browser. Its track is made of layers of the input's own background, and the
+// order of the layers is what lies on top: the fill, then a reference's mark, then the reference's fill, then the bare
+// track. The browser's own track is opaque and hides anything behind it, and anything in front of it would cover the
+// fill. Colors come from tokens, so a theme can change them.
+$range-thumb: 1em;
+$range-track: 0.25em;
+$range-fill: var(--m-primary, #2185d0);
+$range-fill-hover: var(--m-primary-hover, $range-fill);
+$range-bare: var(--m-neutral, #e0e1e2);
+$range-reference: var(--m-range-reference, light-dark(#a0a0a0, #707070));
+
+// The thumb's centre travels from half a thumb inside the left end to half a thumb inside the right end.
+@function range-at($position) {
+    @return calc(#{$range-thumb} / 2 + (100% - #{$range-thumb}) * #{$position});
+}
+
+@function track-layer($image) {
+    @return $image center / 100% $range-track no-repeat;
+}
+
+:host > input[type="range"] {
+    --_range-at: #{range-at(var(--_range-value, 0))};
+    appearance: none;
+    border: none;
+    background:
+        track-layer(linear-gradient(to right, $range-fill var(--_range-at), transparent var(--_range-at))),
+        track-layer(linear-gradient($range-bare, $range-bare));
+    cursor: pointer;
+
+    &::-webkit-slider-runnable-track {
+        height: $range-track;
+        background: transparent;
+    }
+
+    &::-webkit-slider-thumb {
+        appearance: none;
+        width: $range-thumb;
+        height: $range-thumb;
+        margin-top: calc((#{$range-track} - #{$range-thumb}) / 2);
+        border: none;
+        border-radius: 50%;
+        background: $range-fill;
+    }
+
+    &::-moz-range-track {
+        height: $range-track;
+        background: transparent;
+    }
+
+    &::-moz-range-thumb {
+        width: $range-thumb;
+        height: $range-thumb;
+        border: none;
+        border-radius: 50%;
+        background: $range-fill;
+    }
+
+    &:hover:not(:disabled) {
+        &::-webkit-slider-thumb {
+            background: $range-fill-hover;
+        }
+
+        &::-moz-range-thumb {
+            background: $range-fill-hover;
+        }
+    }
+
+    // Without a border the field shows no focus, so the thumb does
+    &:focus-visible {
+        &::-webkit-slider-thumb {
+            box-shadow: 0 0 0 0.2em var(--m-focus, #85b7d9);
+        }
+
+        &::-moz-range-thumb {
+            box-shadow: 0 0 0 0.2em var(--m-focus, #85b7d9);
+        }
+    }
+
+    &:disabled {
+        cursor: default;
+    }
+}
+
+:host.referenced > input[type="range"] {
+    --_range-reference-at: #{range-at(var(--_range-reference))};
+    background:
+        track-layer(linear-gradient(to right, $range-fill var(--_range-at), transparent var(--_range-at))),
+        radial-gradient(circle at var(--_range-reference-at) 50%, $range-reference calc(#{$range-thumb} / 2 - 0.5px), transparent calc(#{$range-thumb} / 2 + 0.5px)) no-repeat,
+        track-layer(linear-gradient(to right, $range-reference var(--_range-reference-at), $range-bare var(--_range-reference-at)));
+}
